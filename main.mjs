@@ -26,29 +26,29 @@ function walk(obj, node, out) {
       node.c[k] = ch;
     }
     const v = obj[k];
+    // Primitives skip the Array.isArray test entirely: only objects
+    // need it, to tell a nested object (recurse) from an array (cell).
     if (v !== null && typeof v === 'object' && !Array.isArray(v)) {
       walk(v, ch, out);
+    } else if (v !== null && typeof v === 'object') {
+      register(ch);
+      out.push(ch.i, esc(JSON.stringify(v)));
     } else {
-      if (ch.i < 0) {
-        let i = colMap[ch.name];
-        if (i === undefined) {
-          i = cols.length;
-          colMap[ch.name] = i;
-          cols.push(ch.name);
-        }
-        ch.i = i;
-      }
-      out.push(
-        ch.i,
-        typeof v === 'string'
-          ? esc(v)
-          : v === null
-            ? ''
-            : Array.isArray(v)
-              ? esc(JSON.stringify(v))
-              : String(v),
-      );
+      register(ch);
+      out.push(ch.i, typeof v === 'string' ? esc(v) : v === null ? '' : String(v));
     }
+  }
+}
+
+function register(ch) {
+  if (ch.i < 0) {
+    let i = colMap[ch.name];
+    if (i === undefined) {
+      i = cols.length;
+      colMap[ch.name] = i;
+      cols.push(ch.name);
+    }
+    ch.i = i;
   }
 }
 
